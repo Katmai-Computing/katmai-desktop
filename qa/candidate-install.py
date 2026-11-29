@@ -115,7 +115,7 @@ def win(dest, work):
     version = run(
         "powershell", "-NoProfile", "-Command", ps, env={**os.environ, "KATMAI_TEST_EXE": str(app)},
         capture_output=True, text=True).stdout.strip()
-    require(version == "0.1.4", "Unexpected installed Windows version " + version)
+    require(version in {"0.1.4", "0.1.4.0"}, "Unexpected installed Windows product version " + version)
     smoke(app, work)
     uninstaller, = appdir.glob("Uninstall*.exe")
     subprocess.run(f'"{uninstaller}" /S _?={appdir}', executable=str(uninstaller), check=True, timeout=150)
