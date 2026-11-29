@@ -2,7 +2,7 @@ name: Installers open
 
 # Gets each installer the way a person does (through katmaicomputing.com/download), checks it
 # against the published SHA-256, installs it, opens the installed app with its built-in
-# self-test, and removes it again, on real Windows and Mac machines.
+# self-test, and removes it again, on real Windows, Mac and Linux machines.
 #
 # Run it by hand with a release tag (for example v0.1.3) to check a new release before the
 # website points at it. With no tag it checks what the website serves today.
@@ -64,6 +64,22 @@ jobs:
             runner: macos-15-intel
             route: mac-intel
             file: Katmai-Mac-Intel.dmg
+          - name: Linux .deb, Ubuntu 24.04, 64-bit Intel or AMD
+            runner: ubuntu-24.04
+            route: linux
+            file: Katmai-Linux-x64.deb
+          - name: Linux AppImage, Ubuntu 24.04, 64-bit Intel or AMD
+            runner: ubuntu-24.04
+            route: linux-appimage
+            file: Katmai-Linux-x64.AppImage
+          - name: Linux .deb, Ubuntu 24.04 on Arm
+            runner: ubuntu-24.04-arm
+            route: ''
+            file: Katmai-Linux-arm64.deb
+          - name: Linux AppImage, Ubuntu 24.04 on Arm
+            runner: ubuntu-24.04-arm
+            route: ''
+            file: Katmai-Linux-arm64.AppImage
     env:
       SITE: https://www.katmaicomputing.com/download
       ROUTE: ${{ matrix.route }}
@@ -82,11 +98,20 @@ jobs:
             installer_url="$base/$FILE"
             sums_url="$base/SHA256SUMS.txt"
             source="release $TAG"
-          else
+          elif [[ -n "$ROUTE" ]]; then
             installer_url="$SITE/$ROUTE"
             sums_url="$SITE/checksums"
             source="katmaicomputing.com/download/$ROUTE"
             echo "The website link points at: $(curl -fsS -o /dev/null -w '%{redirect_url}' "$installer_url")"
+          else
+            # The website has no link of its own for this file: take it from the release its
+            # checksum link points at.
+            sums_url="$SITE/checksums"
+            where=$(curl -fsS -o /dev/null -w '%{redirect_url}' "$sums_url")
+            [[ "$where" == "https://github.com/$GITHUB_REPOSITORY/releases/download/"*"/SHA256SUMS.txt" ]] || { echo "Unexpected checksum link: $where" >&2; exit 1; }
+            installer_url="${where%/*}/$FILE"
+            source="the release the website points at"
+            echo "No website link for $FILE; using $installer_url"
           fi
           curl -fsSL --retry 3 --retry-delay 5 -o "$FILE" "$installer_url"
           curl -fsSL --retry 3 --retry-delay 5 -o SHA256SUMS.txt "$sums_url"
@@ -175,6 +200,40 @@ jobs:
           $os = Get-CimInstance Win32_OperatingSystem
           "APP_VERSION=$($info.ProductVersion)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "MACHINE=$($os.Caption) $($os.Version), $($env:PROCESSOR_ARCHITECTURE)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Install, open and remove on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth > /dev/null
+          work=$(mktemp -d)
+          if [[ "$FILE" == *.deb ]]; then
+            sudo apt-get install -y "$RUNNER_TEMP/$FILE" > /dev/null
+            version=$(dpkg-query -W -f='${Version}' katmai)
+            app=$(command -v katmai)
+            [[ -f /usr/share/applications/katmai.desktop ]] || { echo 'The menu entry katmai.desktop is missing' >&2; exit 1; }
+          else
+            chmod +x "$RUNNER_TEMP/$FILE"
+            app="$RUNNER_TEMP/$FILE"
+            version=AppImage
+          fi
+          # As the ordinary user, on a virtual screen, the way a person would open it.
+          set +e
+          xvfb-run -a "$app" --smoke-test --user-data-dir="$work/profile" > "$work/selftest.log" 2>&1
+          status=$?
+          set -e
+          cat "$work/selftest.log"
+          if [[ "$FILE" == *.deb ]]; then
+            sudo apt-get remove -y katmai > /dev/null
+            [[ ! -e "$app" ]] || { echo 'Katmai is still installed after removal' >&2; exit 1; }
+          fi
+          {
+            echo "APP_VERSION=$version"
+            echo "MACHINE=$(. /etc/os-release; echo "$PRETTY_NAME"), $(uname -m)"
+          } >> "$GITHUB_ENV"
+          [[ $status -eq 0 ]] || { echo "The self-test ended with $status" >&2; exit 1; }
 
       - name: Write the result
         if: always()
