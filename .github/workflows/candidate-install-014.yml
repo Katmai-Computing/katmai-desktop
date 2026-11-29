@@ -1,0 +1,50 @@
+name: Native installer review for 0.1.4
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/candidate-install-014.yml'
+      - 'qa/candidate-install.py'
+      - 'qa/candidate-0.1.4.json'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/desktop-014-native-install'
+    name: Install and exercise ${{ matrix.target }} x64
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: windows
+            runner: windows-2025
+          - target: mac
+            runner: macos-15-intel
+          - target: linux
+            runner: ubuntu-22.04
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Check out reviewed verifier without stored credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Download and verify access-controlled candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: python3 qa/candidate-install.py download "${{ matrix.target }}" "$RUNNER_TEMP/katmai-review-014"
+      - name: Prepare Linux graphical display and native AppImage support
+        if: matrix.target == 'linux'
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libfuse2 xvfb xauth
+      - name: Install and run with a fresh profile and USB fixture
+        shell: bash
+        run: python3 qa/candidate-install.py install "${{ matrix.target }}" "$RUNNER_TEMP/katmai-review-014"

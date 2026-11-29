@@ -1,0 +1,33 @@
+{
+  "version": "0.1.4",
+  "files": {
+    "Katmai-Linux-arm64.AppImage": {
+      "bytes": 120946579,
+      "sha256": "1a17264a72e773c75d478b5d434d5e156bda9c42a36d7d9bdf846f80290f53cb"
+    },
+    "Katmai-Linux-arm64.deb": {
+      "bytes": 100052828,
+      "sha256": "691f91ce4fa5d922055bc633c6a4711abc224992201c0eb45a7465ddb02e43c1"
+    },
+    "Katmai-Linux-x64.AppImage": {
+      "bytes": 120704066,
+      "sha256": "a3a588a1500cf0d30495235e052c756a251eb8eaef4dcbd0e58d5bdfe5015766"
+    },
+    "Katmai-Linux-x64.deb": {
+      "bytes": 105215000,
+      "sha256": "5a835efcd247fd396ae1e19dbab3dd7fc4ce7decf8fc64ad8678cd1dcbf5b613"
+    },
+    "Katmai-Mac-AppleSilicon.dmg": {
+      "bytes": 124361507,
+      "sha256": "fcb3bec06221027762d2adce518a940673b3b55cd721edd2eb659c4db9cc1caf"
+    },
+    "Katmai-Mac-Intel.dmg": {
+      "bytes": 131537026,
+      "sha256": "89728ee52f139188a08db051977066f11f06c81b9b2e779c5a2af11fc82c5555"
+    },
+    "Katmai-Windows-Setup.exe": {
+      "bytes": 124768162,
+      "sha256": "8e89fe2c00784d881841733c3abcdf0095f176b296c5cb72c5e419bc1b1c6a3f"
+    }
+  }
+}
