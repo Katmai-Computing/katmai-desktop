@@ -9,6 +9,8 @@ Learn how a qubit works with six free lessons and a spin simulation. Everything 
 | Mac with Apple silicon (M1 or later) | [Katmai-Mac-AppleSilicon.dmg](https://github.com/Katmai-Computing/katmai-desktop/releases/latest/download/Katmai-Mac-AppleSilicon.dmg) |
 | Mac with an Intel processor | [Katmai-Mac-Intel.dmg](https://github.com/Katmai-Computing/katmai-desktop/releases/latest/download/Katmai-Mac-Intel.dmg) |
 | Windows 10 or 11 (64-bit) | [Katmai-Windows-Setup.exe](https://github.com/Katmai-Computing/katmai-desktop/releases/latest/download/Katmai-Windows-Setup.exe) |
+| Linux x64 | [Debian package](https://github.com/Katmai-Computing/katmai-desktop/releases/latest/download/Katmai-Linux-x64.deb) · [AppImage](https://github.com/Katmai-Computing/katmai-desktop/releases/latest/download/Katmai-Linux-x64.AppImage) |
+| Linux arm64 | [Debian package](https://github.com/Katmai-Computing/katmai-desktop/releases/latest/download/Katmai-Linux-arm64.deb) · [AppImage](https://github.com/Katmai-Computing/katmai-desktop/releases/latest/download/Katmai-Linux-arm64.AppImage) |
 
 Not sure which Mac you have? Open the Apple menu and choose **About This Mac**. If it lists a **Chip** such as Apple M1, M2, M3 or M4, choose Apple silicon. If it lists a **Processor** made by Intel, choose Intel.
 
@@ -26,7 +28,7 @@ Not sure which Mac you have? Open the Apple menu and choose **About This Mac**. 
 
 ## Updating
 
-Download the newest installer and install it over the old version. Your course progress stays on your computer.
+On 0.1.2, download the newest installer and install it over the old version once. Your course progress stays on your computer. On 0.1.5 and later, open **Station → App and board updates → Check for updates**. The app checks the signed release catalog and verifies the installer’s size and SHA-256 before opening it.
 
 ## Checking the download (optional)
 
