@@ -68,16 +68,18 @@ jobs:
             runner: ubuntu-24.04
             route: linux
             file: Katmai-Linux-x64.deb
-          - name: Linux AppImage, Ubuntu 24.04, 64-bit Intel or AMD
-            runner: ubuntu-24.04
+          # On Ubuntu 24.04 the AppImage declines to start and says to install the .deb, because
+          # that system does not let it keep its sandbox. It is checked where it is meant to run.
+          - name: Linux AppImage, Ubuntu 22.04, 64-bit Intel or AMD
+            runner: ubuntu-22.04
             route: linux-appimage
             file: Katmai-Linux-x64.AppImage
           - name: Linux .deb, Ubuntu 24.04 on Arm
             runner: ubuntu-24.04-arm
             route: ''
             file: Katmai-Linux-arm64.deb
-          - name: Linux AppImage, Ubuntu 24.04 on Arm
-            runner: ubuntu-24.04-arm
+          - name: Linux AppImage, Ubuntu 22.04 on Arm
+            runner: ubuntu-22.04-arm
             route: ''
             file: Katmai-Linux-arm64.AppImage
     env:
