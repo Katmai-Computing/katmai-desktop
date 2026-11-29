@@ -11,6 +11,9 @@ import re
 import struct
 import subprocess
 import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
 
 
 REPO = "Katmai-Computing/katmai-desktop"
@@ -51,18 +54,30 @@ def verify(file, pin):
 
 def download(manifest, names, dest):
     dest.mkdir(exist_ok=False)
-    for name in names:
+    class PinnedOrigin(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            raise RuntimeError("Unexpected redirect from the release CDN.")
+
+    client = urllib.request.build_opener(PinnedOrigin())
+    for index, name in enumerate(names):
         pin = manifest["files"][name]
-        id_ = pin["assetId"]
-        require(type(id_) is int and id_ > 0, "Invalid asset ID")
-        endpoint = f"repos/{REPO}/releases/assets/{id_}"
-        with (dest / name).open("xb") as out:
-            # gh handles GitHub's authenticated redirect. Log only the pinned filename and result.
-            proc = subprocess.run(["gh", "api", "--hostname", "github.com", "-H", "Accept: application/octet-stream", endpoint],
-                                  stdout=out, stderr=subprocess.PIPE, timeout=240)
-        if proc.returncode:
-            status = re.search(rb"HTTP ([0-9]{3})", proc.stderr)
-            raise RuntimeError(f"Draft asset {id_} download failed, HTTP {status[1].decode() if status else 'unknown'}.")
+        link = os.environ.pop(("KATMAI_REVIEW_PRIMARY", "KATMAI_REVIEW_SECONDARY")[index], "")
+        parts = urllib.parse.urlsplit(link)
+        require(parts.scheme == "https" and parts.netloc == "release-assets.githubusercontent.com" and parts.query,
+                "Refresh the temporary reviewer asset access for " + name)
+        try:
+            with client.open(link, timeout=90) as response, (dest / name).open("xb") as out:
+                require(response.status == 200 and int(response.headers["Content-Length"]) == pin["bytes"],
+                        "Unexpected draft asset length")
+                size = 0
+                for chunk in iter(lambda: response.read(1024 * 1024), b""):
+                    size += len(chunk)
+                    require(size <= pin["bytes"], "Asset exceeds its pinned size")
+                    out.write(chunk)
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"Draft asset access returned HTTP {e.code}. Refresh access for {name}.") from None
+        except (urllib.error.URLError, OSError):
+            raise RuntimeError("Draft asset transfer did not complete for " + name) from None
         verify(dest / name, pin)
         print("Verified", name, pin["sha256"], flush=True)
 
@@ -154,7 +169,7 @@ def main():
     if args.phase == "download":
         download(manifest, files, args.directory)
         return
-    require(not os.environ.get("GH_TOKEN") and not os.environ.get("GITHUB_TOKEN"), "Credential passed to installer step")
+    require(not any(os.environ.get(k) for k in ("GH_TOKEN","GITHUB_TOKEN","KATMAI_REVIEW_PRIMARY","KATMAI_REVIEW_SECONDARY")), "Credential passed to installer step")
     require(platform.machine().lower() in {"amd64", "x86_64"}, "Expected a native Intel/AMD x64 runner")
     for name in files:
         verify(args.directory / name, manifest["files"][name])

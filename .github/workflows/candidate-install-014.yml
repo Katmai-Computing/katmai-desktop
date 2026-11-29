@@ -23,10 +23,13 @@ jobs:
         include:
           - target: windows
             runner: windows-2025
+            primary: KATMAI_QA_014_CF2QWVLX_WIN
           - target: mac
             runner: macos-15-intel
+            primary: KATMAI_QA_014_CF2QWVLX_MAC
           - target: linux
             runner: ubuntu-22.04
+            primary: KATMAI_QA_014_CF2QWVLX_DEB
     runs-on: ${{ matrix.runner }}
     steps:
       - name: Check out reviewed verifier without stored credentials
@@ -36,7 +39,8 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Download and verify access-controlled candidate
         env:
-          GH_TOKEN: ${{ github.token }}
+          KATMAI_REVIEW_PRIMARY: ${{ secrets[matrix.primary] }}
+          KATMAI_REVIEW_SECONDARY: ${{ matrix.target == 'linux' && secrets.KATMAI_QA_014_CF2QWVLX_APPIMAGE || '' }}
         shell: bash
         run: python3 qa/candidate-install.py download "${{ matrix.target }}" "$RUNNER_TEMP/katmai-review-014"
       - name: Prepare Linux graphical display and native AppImage support
