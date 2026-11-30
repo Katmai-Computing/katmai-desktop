@@ -29,6 +29,8 @@ concurrency:
 
 jobs:
   open:
+    # Firmware and desktop prereleases do not carry the stable desktop installer set.
+    if: github.event_name != 'release' || (github.event.release.prerelease == false && startsWith(github.event.release.tag_name, 'v'))
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
