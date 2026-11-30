@@ -26,6 +26,10 @@ Not sure which Mac you have? Open the Apple menu and choose **About This Mac**. 
 2. This beta is not yet code signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 3. Katmai installs for your account and opens. You can find it later in the Start menu.
 
+## Command-line launcher for Mac
+
+[Download the Katmai desktop launcher](https://github.com/Katmai-Computing/katmai-desktop/releases/tag/cli-v1.0.0) to open the app from a local shell or from Claude Code, Codex, or Grok.
+
 ## Updating
 
 On 0.1.2, download the newest installer and install it over the old version once. Your course progress stays on your computer. On 0.1.5 and later, open **Station → App and board updates → Check for updates**. The app checks the signed release catalog and verifies the installer’s size and SHA-256 before opening it.

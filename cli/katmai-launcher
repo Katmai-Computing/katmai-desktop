@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+
+case "${1-}" in
+  -h|--help)
+    printf '%s\n' 'Usage: "$HOME/.local/bin/<|>" desktop'
+    exit 0
+    ;;
+  desktop)
+    if [ "$#" -eq 2 ] && { [ "$2" = "-h" ] || [ "$2" = "--help" ]; }; then
+      printf '%s\n' 'Open the installed Katmai desktop app on macOS.'
+      exit 0
+    fi
+    if [ "$#" -eq 1 ]; then
+      for applications in "$HOME/Applications" /Applications; do
+        app="$applications/Katmai.app"
+        if [ -f "$app/Contents/Info.plist" ]; then
+          exec /usr/bin/open -a "$app"
+        fi
+      done
+      printf '%s\n' 'Install Katmai.app in ~/Applications or /Applications first.' >&2
+      exit 1
+    fi
+    ;;
+esac
+
+printf '%s\n' 'Usage: "$HOME/.local/bin/<|>" desktop' >&2
+exit 2
