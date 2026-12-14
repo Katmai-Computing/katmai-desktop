@@ -1,6 +1,8 @@
 # Katmai desktop (beta)
 
-Learn how a qubit works with six free lessons and a spin simulation. Everything works offline, with no account and no hardware. If you have a Katmai board, you can also connect it to check the electronics and take a live receiver reading.
+Try a quantum experiment on your own computer. Choose **Make it sing** to see and hear a simulated spin signal and explore how its pitch changes. Try a quantum coin or a Bell pair to see how repeated measurements compare. Everything works offline, with no account and no hardware, and your saved chats and results stay on your computer. If you have a Katmai board, choose **Connect a board** and Katmai identifies it over USB. The experiments in this version are simulated.
+
+This page hosts the installers. The same downloads, with each step shown, are at [katmaicomputing.com/download](https://www.katmaicomputing.com/download).
 
 ## Download
 
@@ -26,17 +28,41 @@ Not sure which Mac you have? Open the Apple menu and choose **About This Mac**. 
 2. This beta is not yet code signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 3. Katmai installs for your account and opens. You can find it later in the Start menu.
 
-## Command-line launcher for Mac
+## Install on Linux
 
-[Download the Katmai desktop launcher](https://github.com/Katmai-Computing/katmai-desktop/releases/tag/cli-v1.0.0) to open the app from a local shell or from Claude Code, Codex, or Grok.
+On Debian, Ubuntu or Mint, the `.deb` is the easier choice. Use the arm64 file on an ARM computer.
+
+```sh
+sudo apt install ~/Downloads/Katmai-Linux-x64.deb
+```
+
+On other Linux systems, use the AppImage. Make it runnable, then open it.
+
+```sh
+chmod +x ~/Downloads/Katmai-Linux-x64.AppImage
+~/Downloads/Katmai-Linux-x64.AppImage
+```
+
+## Use it from a terminal
+
+Katmai includes a `katmai` command for a terminal or a coding agent. The Mac app and the Linux `.deb` place it in `~/.local/bin` the first time Katmai opens, when that name is free. Then run:
+
+```sh
+katmai run sing
+katmai runs
+```
+
+On a Mac you can also [download the Katmai desktop launcher](https://github.com/Katmai-Computing/katmai-desktop/releases/tag/cli-v1.0.0) to open the app from a local shell or from Claude Code, Codex, or Grok.
 
 ## Updating
 
-On 0.1.2, download the newest installer and install it over the old version once. Your course progress stays on your computer. On 0.1.5 and later, open **Station → App and board updates → Check for updates**. The app checks the signed release catalog and verifies the installer’s size and SHA-256 before opening it.
+Katmai does not update itself yet. To get a new version, download the installer again and install it the same way. Your saved chats and settings stay.
+
+If you have version 0.2.0 or older, its own update check stops at 0.2.0. Download the newest installer from this page instead.
 
 ## Checking the download (optional)
 
-Each release includes `SHA256SUMS.txt`. On a Mac, run `shasum -a 256 Katmai-Mac-AppleSilicon.dmg`. On Windows, run `Get-FileHash Katmai-Windows-Setup.exe` in PowerShell. Compare the result with the file.
+Each release includes `SHA256SUMS.txt`. On a Mac, run `shasum -a 256 Katmai-Mac-AppleSilicon.dmg`. On Linux, run `sha256sum Katmai-Linux-x64.deb`. On Windows, run `Get-FileHash Katmai-Windows-Setup.exe` in PowerShell. Compare the result with the file.
 
 ---
 
